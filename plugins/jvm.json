@@ -1,0 +1,301 @@
+{
+  "plugins": [
+    {
+      "id": "jvm",
+      "name": "Java/Kotlin/Groovy",
+      "rules": [
+        {
+          "path": "build",
+          "markers": [
+            "build.gradle",
+            "build.gradle.kts",
+            "settings.gradle",
+            "settings.gradle.kts"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "./gradlew build",
+          "note": "Generic name. Gradle output dir. Some projects commit build/, so guard by git tracking. ./gradlew clean is the official removal."
+        },
+        {
+          "path": ".gradle",
+          "markers": [
+            "build.gradle",
+            "build.gradle.kts",
+            "settings.gradle",
+            "settings.gradle.kts"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "./gradlew build",
+          "note": "Project-level Gradle state (task history, file hashes). Deleting resets incremental builds only. Do not confuse with ~/.gradle."
+        },
+        {
+          "path": "target",
+          "markers": [
+            "pom.xml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "mvn package",
+          "note": "Maven output. Only matched next to a pom.xml."
+        },
+        {
+          "path": ".kotlin",
+          "markers": [
+            "build.gradle",
+            "build.gradle.kts",
+            "settings.gradle",
+            "settings.gradle.kts"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "./gradlew build",
+          "note": "Kotlin Gradle plugin session data."
+        },
+        {
+          "path": "out",
+          "markers": [
+            ".idea",
+            "*.iml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "IntelliJ: Build > Rebuild Project",
+          "note": "IntelliJ default output dir. Generic name, so only offer when the .idea or *.iml marker is present. Shares a name with the cpp rule; markers differ."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.gradle/caches",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "stop daemons first: gradle --stop"
+        },
+        {
+          "path": "~/.gradle/wrapper/dists",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "Gradle distributions; re-downloaded by gradlew"
+        },
+        {
+          "path": "~/.gradle/daemon",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "daemon logs/registry"
+        },
+        {
+          "path": "~/.m2/repository",
+          "safe_rm": true,
+          "risk": "high",
+          "note": "artifacts from `mvn install` are lost; remote ones re-download"
+        },
+        {
+          "path": "~/.konan",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "Kotlin/Native toolchains and caches"
+        }
+      ]
+    },
+    {
+      "id": "scala",
+      "name": "Scala",
+      "rules": [
+        {
+          "path": "target",
+          "markers": [
+            "build.sbt"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sbt compile",
+          "note": "sbt output at the project root. build.sbt marker makes the generic name safe."
+        },
+        {
+          "path": "project/target",
+          "markers": [
+            "build.sbt"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sbt compile",
+          "note": "sbt meta-build output. Nested path: markers are checked in the project root (the directory containing project/)."
+        },
+        {
+          "path": ".bloop",
+          "markers": [
+            "build.sbt",
+            "build.sc",
+            "pom.xml",
+            "build.gradle"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sbt bloopInstall (or reopen in Metals)",
+          "note": "Bloop build-server config and cache. Regenerated."
+        },
+        {
+          "path": ".metals",
+          "markers": [
+            "build.sbt",
+            "build.sc"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "Reopen the workspace in VS Code with Metals",
+          "note": "Metals per-workspace state; regenerated on next import."
+        },
+        {
+          "path": ".bsp",
+          "markers": [
+            "build.sbt"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sbt bspConfig",
+          "note": "BSP connection files written by sbt on startup."
+        },
+        {
+          "path": ".scala-build",
+          "markers": [
+            "project.scala",
+            "*.scala",
+            "*.sc"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "scala-cli compile .",
+          "note": "Scala CLI build cache."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/Coursier",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/.ivy2/cache",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/.sbt/boot",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "sbt launcher boot dirs"
+        },
+        {
+          "path": "~/.cache/bloop",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "clojure",
+      "name": "Clojure",
+      "rules": [
+        {
+          "path": "target",
+          "markers": [
+            "project.clj",
+            "deps.edn",
+            "build.boot"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "lein uberjar or clojure -T:build",
+          "note": "Leiningen/tools.build output. Marker set covers Leiningen, deps.edn and Boot projects."
+        },
+        {
+          "path": ".cpcache",
+          "markers": [
+            "deps.edn"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "clojure -P",
+          "note": "Clojure CLI classpath cache."
+        },
+        {
+          "path": ".shadow-cljs",
+          "markers": [
+            "shadow-cljs.edn"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "npx shadow-cljs compile <build-id>",
+          "note": "shadow-cljs build cache."
+        },
+        {
+          "path": ".lsp/.cache",
+          "markers": [
+            "deps.edn",
+            "project.clj",
+            "shadow-cljs.edn",
+            "bb.edn"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "Reopen editor; clojure-lsp re-indexes",
+          "note": "clojure-lsp cache. Nested path: markers checked in the project root. Keep the rest of .lsp (config) intact."
+        },
+        {
+          "path": ".clj-kondo/.cache",
+          "markers": [
+            "deps.edn",
+            "project.clj",
+            "shadow-cljs.edn",
+            "bb.edn"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "clj-kondo --lint <paths>",
+          "note": "clj-kondo cache. Keep .clj-kondo/config.edn; only .cache is removed."
+        }
+      ]
+    },
+    {
+      "id": "android",
+      "name": "Android",
+      "rules": [
+        {
+          "path": ".cxx",
+          "markers": [
+            "build.gradle",
+            "build.gradle.kts"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "./gradlew assembleDebug",
+          "note": "NDK CMake/ninja intermediates, lives in the module dir (e.g. app/.cxx)."
+        },
+        {
+          "path": ".externalNativeBuild",
+          "markers": [
+            "build.gradle",
+            "build.gradle.kts"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "./gradlew assembleDebug",
+          "note": "Native build intermediates for ndk-build/CMake, in the module dir."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.android/build-cache",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/.android/cache",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    }
+  ]
+}

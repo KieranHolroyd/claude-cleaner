@@ -1,0 +1,279 @@
+{
+  "plugins": [
+    {
+      "id": "python",
+      "name": "Python",
+      "rules": [
+        {
+          "path": "venv",
+          "contains": [
+            "pyvenv.cfg"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "python -m venv venv && pip install -r requirements.txt (or uv sync / poetry install)",
+          "note": "Only matched when pyvenv.cfg is inside. Venvs can hold manual installs, so off by default."
+        },
+        {
+          "path": ".venv",
+          "contains": [
+            "pyvenv.cfg"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "uv sync (or poetry install / pip install -r requirements.txt)",
+          "note": "Only matched when pyvenv.cfg is inside. Regenerable from the lockfile but can be slow and may hold manual installs."
+        },
+        {
+          "path": "env",
+          "contains": [
+            "pyvenv.cfg"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "python -m venv env && pip install -r requirements.txt",
+          "note": "Very generic name: only matched when pyvenv.cfg is inside."
+        },
+        {
+          "path": "__pycache__",
+          "risk": "low",
+          "default": true,
+          "restore": "automatic on next import",
+          "note": "Bytecode cache. The name is unambiguous and it is almost never committed."
+        },
+        {
+          "path": ".pytest_cache",
+          "risk": "low",
+          "default": true,
+          "restore": "pytest (regenerates on next run)",
+          "note": "pytest cache of last-failed state. Losing it only resets the --lf and --ff ordering."
+        },
+        {
+          "path": ".mypy_cache",
+          "risk": "low",
+          "default": true,
+          "restore": "mypy . (rebuilds on next run)",
+          "note": "mypy incremental cache. It only slows the next run."
+        },
+        {
+          "path": ".ruff_cache",
+          "risk": "low",
+          "default": true,
+          "restore": "ruff check (rebuilds on next run)",
+          "note": "Ruff cache."
+        },
+        {
+          "path": ".tox",
+          "markers": [
+            "tox.ini",
+            "pyproject.toml",
+            "setup.cfg"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "tox",
+          "note": "One virtualenv per tox environment. Regenerable but slow. Off by default."
+        },
+        {
+          "path": ".nox",
+          "markers": [
+            "noxfile.py"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "nox",
+          "note": "nox virtualenvs. Regenerable but slow. Off by default."
+        },
+        {
+          "path": ".hypothesis",
+          "markers": [
+            "pyproject.toml",
+            "setup.cfg",
+            "setup.py",
+            "tox.ini"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "rerun the Hypothesis test suite",
+          "note": "Hypothesis example database. Deleting it loses saved failing inputs, so failures may not reproduce until they are found again. Off by default."
+        },
+        {
+          "path": "*.egg-info",
+          "markers": [
+            "setup.py",
+            "setup.cfg",
+            "pyproject.toml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pip install -e . (or python -m build)",
+          "note": "setuptools metadata in the project root (flat layout). Deleting it can break an existing editable install until the package is reinstalled."
+        },
+        {
+          "path": "src/*.egg-info",
+          "markers": [
+            "setup.py",
+            "setup.cfg",
+            "pyproject.toml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pip install -e . (or python -m build)",
+          "note": "src-layout variant. Same editable-install caveat as the flat rule."
+        },
+        {
+          "path": "build",
+          "markers": [
+            "setup.py",
+            "setup.cfg"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "python -m build (or pip install -e .)",
+          "note": "setuptools scratch and build output. Generic name, so the markers make the match safe-ish, but it stays off by default."
+        },
+        {
+          "path": "dist",
+          "markers": [
+            "setup.py",
+            "setup.cfg",
+            "pyproject.toml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "python -m build",
+          "note": "Holds built wheels and sdists, which are often release artifacts that were already uploaded. They cannot be rebuilt bit-for-bit. Off by default."
+        },
+        {
+          "path": "__pypackages__",
+          "markers": [
+            "pdm.lock",
+            "pyproject.toml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pdm install",
+          "note": "PDM project-local packages. Regenerable from pdm.lock but slow. Off by default."
+        },
+        {
+          "path": "htmlcov",
+          "risk": "low",
+          "default": true,
+          "restore": "coverage html",
+          "note": "coverage.py HTML report. The name is unambiguous."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/pip",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "pip cache purge"
+        },
+        {
+          "path": "~/.cache/uv",
+          "safe_rm": false,
+          "risk": "low",
+          "clean": "uv cache clean",
+          "note": "hardlinked into venvs; use uv to clean"
+        },
+        {
+          "path": "~/Library/Caches/pypoetry/cache",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "Poetry download cache"
+        },
+        {
+          "path": "~/Library/Caches/pypoetry/artifacts",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "Poetry build artifacts"
+        },
+        {
+          "path": "~/Library/Caches/pypoetry/virtualenvs",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "Poetry project venvs; `poetry install` recreates"
+        },
+        {
+          "path": "~/.cache/pre-commit",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "pre-commit clean"
+        },
+        {
+          "path": "~/Library/Caches/pipenv",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/.cache/huggingface",
+          "safe_rm": true,
+          "risk": "high",
+          "note": "downloaded models/datasets; large to re-download"
+        },
+        {
+          "path": "~/.cache/torch",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "torch hub / checkpoints; re-downloaded on demand"
+        }
+      ]
+    },
+    {
+      "id": "jupyter-ml",
+      "name": "Jupyter / ML",
+      "rules": [
+        {
+          "path": ".ipynb_checkpoints",
+          "markers": [
+            "*.ipynb"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "Jupyter recreates on save",
+          "note": "Notebook autosave copies."
+        },
+        {
+          "path": "wandb",
+          "markers": [
+            "*.py",
+            "requirements.txt",
+            "pyproject.toml",
+            "setup.py"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "re-run training (offline runs cannot be re-created)",
+          "note": "experiment runs (user data) unless synced to wandb.ai"
+        },
+        {
+          "path": "mlruns",
+          "markers": [
+            "*.py",
+            "requirements.txt",
+            "pyproject.toml",
+            "setup.py"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "re-run experiments",
+          "note": "MLflow tracking store: experiment results, not a cache"
+        },
+        {
+          "path": "lightning_logs",
+          "markers": [
+            "*.py",
+            "requirements.txt",
+            "pyproject.toml",
+            "setup.py"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "re-run training",
+          "note": "training logs and checkpoints"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "plugins": [
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "rules": [
+        {
+          "path": "vendor/bundle",
+          "markers": [
+            "Gemfile"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "bundle install",
+          "note": "Nested path. The matched bundle directory's parent must be vendor, and the Gemfile marker is checked in the top directory, two levels up. Regenerable but slow to reinstall. Off by default."
+        },
+        {
+          "path": ".bundle",
+          "markers": [
+            "Gemfile"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "bundle config set --local ... (re-create the settings)",
+          "note": "Per-project Bundler config. The config file can hold private gem source credentials and per-project settings, so it is not cache. Do not delete automatically."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/CocoaPods",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "pod cache clean --all",
+          "note": "CocoaPods spec/pod cache"
+        }
+      ]
+    },
+    {
+      "id": "php",
+      "name": "PHP (Composer)",
+      "rules": [
+        {
+          "path": "vendor",
+          "markers": [
+            "composer.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "composer install",
+          "note": "Regenerable from composer.lock. Require the lockfile, because composer.json alone is too generic. Some teams commit vendor or patch it by hand, so the git guard matters. Off by default."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/composer",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "composer clear-cache"
+        },
+        {
+          "path": "~/.composer/cache",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    }
+  ]
+}

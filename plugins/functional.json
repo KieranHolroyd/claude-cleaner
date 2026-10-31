@@ -1,0 +1,260 @@
+{
+  "plugins": [
+    {
+      "id": "haskell",
+      "name": "Haskell",
+      "rules": [
+        {
+          "path": "dist-newstyle",
+          "markers": [
+            "*.cabal",
+            "cabal.project"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "cabal build",
+          "note": "cabal v2 build tree; fully rebuilt on next build."
+        },
+        {
+          "path": ".stack-work",
+          "markers": [
+            "stack.yaml",
+            "package.yaml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "stack build",
+          "note": "stack build output and caches for the project."
+        },
+        {
+          "path": "dist",
+          "markers": [
+            "*.cabal",
+            "package.yaml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "cabal build",
+          "note": "Cabal v1 build dir, but generic name; may hold sdist tarballs or hand-made files."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cabal/packages",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "downloaded tarballs; `cabal update` re-fetches the index"
+        },
+        {
+          "path": "~/.cabal/store",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "built dependencies; everything rebuilds"
+        },
+        {
+          "path": "~/.ghcup/cache",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/.stack/pantry",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "package index and sources"
+        }
+      ]
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "rules": [
+        {
+          "path": "_build",
+          "markers": [
+            "mix.exs"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "mix compile",
+          "note": "Mix build output per MIX_ENV; mix clean is the official equivalent."
+        },
+        {
+          "path": "deps",
+          "markers": [
+            "mix.exs"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "mix deps.get",
+          "note": "Fetched dependency sources; path deps or local patches can be lost. Generic name."
+        },
+        {
+          "path": ".elixir_ls",
+          "markers": [
+            "mix.exs"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "reopen project in ElixirLS (regenerates)",
+          "note": "ElixirLS language server cache."
+        },
+        {
+          "path": ".lexical",
+          "markers": [
+            "mix.exs"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "reopen project in Lexical (regenerates)",
+          "note": "Lexical language server cache."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.hex/packages",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/Library/Caches/elixir_make",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "erlang",
+      "name": "Erlang / rebar3",
+      "rules": [
+        {
+          "path": "_build",
+          "markers": [
+            "rebar.config",
+            "rebar.lock"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "rebar3 compile",
+          "note": "rebar3 build output. Same name as Elixir _build, disambiguated by marker."
+        }
+      ]
+    },
+    {
+      "id": "gleam",
+      "name": "Gleam",
+      "rules": [
+        {
+          "path": "build",
+          "markers": [
+            "gleam.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "gleam build (build/packages re-fetched with gleam deps download)",
+          "note": "Compiled output plus build/packages downloaded deps; both regenerable with network."
+        }
+      ]
+    },
+    {
+      "id": "ocaml",
+      "name": "OCaml",
+      "rules": [
+        {
+          "path": "_build",
+          "markers": [
+            "dune-project",
+            "dune-workspace",
+            "*.opam"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "dune build",
+          "note": "dune build output."
+        },
+        {
+          "path": "_opam",
+          "markers": [
+            "dune-project",
+            "*.opam"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "opam switch create . --deps-only (slow)",
+          "note": "Local opam switch: holds compiler and installed libraries. Rebuild can take a long time."
+        }
+      ]
+    },
+    {
+      "id": "elm",
+      "name": "Elm",
+      "rules": [
+        {
+          "path": "elm-stuff",
+          "markers": [
+            "elm.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "elm make (or elm install)",
+          "note": "Compiled artifacts and per-project package cache."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.elm",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "package cache, re-downloaded on demand"
+        }
+      ]
+    },
+    {
+      "id": "purescript",
+      "name": "PureScript",
+      "rules": [
+        {
+          "path": "output",
+          "markers": [
+            "spago.yaml",
+            "spago.dhall",
+            "packages.dhall",
+            "bower.json"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "spago build",
+          "note": "Compiler output dir. Generic name, so high risk by policy."
+        },
+        {
+          "path": ".spago",
+          "markers": [
+            "spago.yaml",
+            "spago.dhall",
+            "packages.dhall"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "spago install",
+          "note": "Downloaded package sources; re-fetched by spago."
+        }
+      ]
+    },
+    {
+      "id": "rescript",
+      "name": "ReScript",
+      "rules": [
+        {
+          "path": "lib/bs",
+          "markers": [
+            "bsconfig.json",
+            "rescript.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "rescript build",
+          "note": "Compiler output. Nested path: markers resolved from project root."
+        }
+      ]
+    }
+  ]
+}

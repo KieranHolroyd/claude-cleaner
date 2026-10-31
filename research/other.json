@@ -1,0 +1,1077 @@
+{
+  "plugins": [
+    {
+      "id": "haskell",
+      "name": "Haskell",
+      "rules": [
+        {
+          "path": "dist-newstyle",
+          "markers": [
+            "*.cabal",
+            "cabal.project"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "cabal build",
+          "note": "cabal v2 build tree; fully rebuilt on next build."
+        },
+        {
+          "path": ".stack-work",
+          "markers": [
+            "stack.yaml",
+            "package.yaml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "stack build",
+          "note": "stack build output and caches for the project."
+        },
+        {
+          "path": "dist",
+          "markers": [
+            "*.cabal",
+            "package.yaml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "cabal build",
+          "note": "Cabal v1 build dir, but generic name; may hold sdist tarballs or hand-made files."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cabal/store",
+          "clean": "No official gc command for the store; rm -rf ~/.cabal/store (packages rebuild on demand)",
+          "safe_rm": true,
+          "note": "Compiled package store per GHC version. Deleting is safe but forces large rebuilds."
+        },
+        {
+          "path": "~/.cabal/packages",
+          "clean": "rm -rf ~/.cabal/packages (re-fetch with cabal update)",
+          "safe_rm": true,
+          "note": "Hackage index and source tarballs cache."
+        },
+        {
+          "path": "~/.ghcup/cache",
+          "clean": "ghcup gc (command existence UNVERIFIED) or rm -rf ~/.ghcup/cache",
+          "safe_rm": true,
+          "note": "Download cache only. Do not touch ~/.ghcup/ghc or ~/.ghcup/bin (installed toolchains)."
+        },
+        {
+          "path": "~/.stack",
+          "clean": "stack clean --full per project; no official global clean",
+          "safe_rm": false,
+          "note": "Mixed contents: installed GHCs (programs/) and snapshots. Subfolder-level cleanup only (UNVERIFIED which subfolders are pure cache)."
+        }
+      ]
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "rules": [
+        {
+          "path": "_build",
+          "markers": [
+            "mix.exs"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "mix compile",
+          "note": "Mix build output per MIX_ENV; mix clean is the official equivalent."
+        },
+        {
+          "path": "deps",
+          "markers": [
+            "mix.exs"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "mix deps.get",
+          "note": "Fetched dependency sources; path deps or local patches can be lost. Generic name."
+        },
+        {
+          "path": ".elixir_ls",
+          "markers": [
+            "mix.exs"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "reopen project in ElixirLS (regenerates)",
+          "note": "ElixirLS language server cache."
+        },
+        {
+          "path": ".lexical",
+          "markers": [
+            "mix.exs"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "reopen project in Lexical (regenerates)",
+          "note": "Lexical language server cache."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.hex/packages",
+          "clean": "mix hex.clean (command existence UNVERIFIED; search did not confirm) or rm -rf ~/.hex/packages",
+          "safe_rm": true,
+          "note": "Downloaded Hex package tarballs. Also ~/.hex/cache.ets (registry cache). Do NOT remove all of ~/.hex: it can hold Hex config and auth."
+        },
+        {
+          "path": "~/.mix",
+          "clean": "No official clean; leave alone",
+          "safe_rm": false,
+          "note": "archives/ holds globally installed Mix archives (e.g. phx_new); removing them breaks mix archive usage. Remove individual archives with mix archive.uninstall."
+        },
+        {
+          "path": "~/Library/Caches/elixir_make",
+          "clean": "rm -rf ~/Library/Caches/elixir_make",
+          "safe_rm": true,
+          "note": "Precompiled NIF tarballs used by elixir_make; re-downloaded when needed."
+        }
+      ]
+    },
+    {
+      "id": "erlang",
+      "name": "Erlang / rebar3",
+      "rules": [
+        {
+          "path": "_build",
+          "markers": [
+            "rebar.config",
+            "rebar.lock"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "rebar3 compile",
+          "note": "rebar3 build output. Same name as Elixir _build, disambiguated by marker."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cache/rebar3",
+          "clean": "No official clean; do not delete wholesale",
+          "safe_rm": false,
+          "note": "Hex packages live in ~/.hex/packages. Git dep caches location UNVERIFIED."
+        }
+      ]
+    },
+    {
+      "id": "gleam",
+      "name": "Gleam",
+      "rules": [
+        {
+          "path": "build",
+          "markers": [
+            "gleam.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "gleam build (build/packages re-fetched with gleam deps download)",
+          "note": "Compiled output plus build/packages downloaded deps; both regenerable with network."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "ocaml",
+      "name": "OCaml",
+      "rules": [
+        {
+          "path": "_build",
+          "markers": [
+            "dune-project",
+            "dune-workspace",
+            "*.opam"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "dune build",
+          "note": "dune build output."
+        },
+        {
+          "path": "_opam",
+          "markers": [
+            "dune-project",
+            "*.opam"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "opam switch create . --deps-only (slow)",
+          "note": "Local opam switch: holds compiler and installed libraries. Rebuild can take a long time."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.opam",
+          "clean": "opam clean (check opam clean --help for flags; UNVERIFIED)",
+          "safe_rm": false,
+          "note": "Holds global switches (full compilers plus installed libs). Never rm the directory. Only opam clean on download/archive caches."
+        }
+      ]
+    },
+    {
+      "id": "elm",
+      "name": "Elm",
+      "rules": [
+        {
+          "path": "elm-stuff",
+          "markers": [
+            "elm.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "elm make (or elm install)",
+          "note": "Compiled artifacts and per-project package cache."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.elm",
+          "clean": "rm -rf ~/.elm/*/packages (re-downloaded on demand)",
+          "safe_rm": true,
+          "note": "Global Elm package cache.Do not remove other data under ~/.elm without checking."
+        }
+      ]
+    },
+    {
+      "id": "purescript",
+      "name": "PureScript",
+      "rules": [
+        {
+          "path": "output",
+          "markers": [
+            "spago.yaml",
+            "spago.dhall",
+            "packages.dhall",
+            "bower.json"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "spago build",
+          "note": "Compiler output dir. Generic name, so high risk by policy."
+        },
+        {
+          "path": ".spago",
+          "markers": [
+            "spago.yaml",
+            "spago.dhall",
+            "packages.dhall"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "spago install",
+          "note": "Downloaded package sources; re-fetched by spago."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "rescript",
+      "name": "ReScript",
+      "rules": [
+        {
+          "path": "lib/bs",
+          "markers": [
+            "bsconfig.json",
+            "rescript.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "rescript build",
+          "note": "Compiler output. Nested path: markers resolved from project root."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "dart",
+      "name": "Dart / Flutter",
+      "rules": [
+        {
+          "path": ".dart_tool",
+          "markers": [
+            "pubspec.yaml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "dart pub get (or flutter pub get)",
+          "note": "Package config and build caches for pub."
+        },
+        {
+          "path": "build",
+          "markers": [
+            "pubspec.yaml"
+          ],
+          "risk": "low",
+          "default": false,
+          "restore": "flutter build / dart run build_runner build",
+          "note": "Build output. Generic name; default off as a precaution."
+        },
+        {
+          "path": ".flutter-plugins",
+          "markers": [
+            "pubspec.yaml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "flutter pub get",
+          "note": "FILE, not a directory; generated plugin manifest. Tool must support file matches or skip it."
+        },
+        {
+          "path": "ios/Pods",
+          "markers": [
+            "ios/Podfile"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "cd ios && pod install",
+          "note": "CocoaPods install. Nested path: Podfile lives in ios/ (relative to project root). Slow to restore; needs network."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.pub-cache",
+          "clean": "dart pub cache clean (interactive; --force skips prompt)",
+          "safe_rm": true,
+          "note": "Official command documented at dart.dev. Projects must run pub get again."
+        },
+        {
+          "path": "<flutter-sdk>/bin/cache",
+          "clean": "No official clean; flutter precache re-downloads engine artifacts",
+          "safe_rm": true,
+          "note": "Engine and Dart SDK artifacts inside the Flutter SDK.deleting is re-downloaded on next flutter command."
+        }
+      ]
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "rules": [
+        {
+          "path": "renv/library",
+          "markers": [
+            "renv.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "renv::restore()",
+          "note": "Nested path: renv.lock is at project root. Packages not recorded in the lockfile are lost. Run renv::status() first."
+        },
+        {
+          "path": ".Rproj.user",
+          "markers": [
+            "*.Rproj"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "reopen project in RStudio (regenerates)",
+          "note": "Per-project RStudio session state."
+        },
+        {
+          "path": "packrat/lib-R",
+          "markers": [
+            "packrat/packrat.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "packrat::restore()",
+          "note": "Packrat is retired. Subfolder names UNVERIFIED. Nested path: lock file is under packrat/."
+        },
+        {
+          "path": "packrat/src",
+          "markers": [
+            "packrat/packrat.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "packrat::restore() (needs network)",
+          "note": "Packrat source-package cache. UNVERIFIED that this is safe to remove without losing packages."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/org.R-project.R/R/renv",
+          "clean": "renv::purge(<package>) for single packages; no whole-cache command confirmed",
+          "safe_rm": false,
+          "note": "renv global cache (macOS default per renv docs;Project libraries are symlinks into it, so deleting it breaks projects until restore."
+        }
+      ]
+    },
+    {
+      "id": "julia",
+      "name": "Julia",
+      "rules": [
+        {
+          "path": ".CondaPkg",
+          "markers": [
+            "Project.toml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "re-run Julia code using CondaPkg (rebuilds conda env)",
+          "note": "Not in the brief; PythonCall/CondaPkg project env. UNVERIFIED layout."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.julia/compiled",
+          "clean": "No official clean; rm -rf ~/.julia/compiled (Julia recompiles)",
+          "safe_rm": true,
+          "note": "Precompiled package cache."
+        },
+        {
+          "path": "~/.julia/packages",
+          "clean": "Pkg.gc() removes unused packages",
+          "safe_rm": false,
+          "note": "Installed package sources used by environments. Deleting breaks envs until Pkg.instantiate. Use Pkg.gc()."
+        }
+      ]
+    },
+    {
+      "id": "lua",
+      "name": "Lua / LuaRocks",
+      "rules": [
+        {
+          "path": "lua_modules",
+          "markers": [
+            "*.rockspec",
+            "luarocks.lock"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "luarocks install --only-deps <rockspec> --tree lua_modules",
+          "note": "Project-local rock tree."
+        },
+        {
+          "path": ".luarocks",
+          "markers": [
+            "*.rockspec"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "luarocks install --only-deps <rockspec>",
+          "note": "Local tree name UNVERIFIED as a standard project dir."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.luarocks",
+          "clean": "luarocks purge (UNVERIFIED) or reinstall rocks",
+          "safe_rm": false,
+          "note": "Not a cache: it is the default --local tree for installed rocks."
+        }
+      ]
+    },
+    {
+      "id": "perl",
+      "name": "Perl",
+      "rules": [
+        {
+          "path": "local",
+          "markers": [
+            "cpanfile",
+            "cpanfile.snapshot"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "carton install",
+          "note": "Carton-vendored deps. Generic name, so high risk by policy."
+        },
+        {
+          "path": "blib",
+          "markers": [
+            "Makefile.PL",
+            "Build.PL"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "perl Makefile.PL && make (or perl Build.PL && ./Build)",
+          "note": "Build library output."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cpanm",
+          "clean": "rm -rf ~/.cpanm (no official clean)",
+          "safe_rm": true,
+          "note": "cpanm build dirs and logs.Does not hold installed modules (those live in the perl lib path)."
+        }
+      ]
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal",
+      "rules": [
+        {
+          "path": "lib",
+          "markers": [
+            "shard.yml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "shards install",
+          "note": "Shards dependency dir. Generic name; may contain project source. High by policy."
+        },
+        {
+          "path": ".crystal",
+          "markers": [
+            "shard.yml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "rebuild project",
+          "note": "Project-local .crystal dir not confirmed as standard; UNVERIFIED."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/crystal",
+          "clean": "rm -rf (Crystal recompiles; CRYSTAL_CACHE_DIR overrides)",
+          "safe_rm": true,
+          "note": "Compiler cache (UNVERIFIED macOS default)."
+        }
+      ]
+    },
+    {
+      "id": "nix",
+      "name": "Nix",
+      "rules": [
+        {
+          "path": "result",
+          "markers": [
+            "flake.nix",
+            "default.nix",
+            "shell.nix"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "nix build",
+          "note": "Usually a symlink into /nix/store. Only remove if it is a symlink, and only the link, never the store path."
+        },
+        {
+          "path": ".direnv",
+          "markers": [
+            ".envrc",
+            "flake.nix",
+            "shell.nix"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "direnv allow (nix-direnv rebuilds)",
+          "note": "direnv / nix-direnv cache."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cache/nix",
+          "clean": "rm -rf ~/.cache/nix (eval cache); store GC is separate: nix-collect-garbage -d",
+          "safe_rm": true,
+          "note": "Evaluation cache.Do not touch /nix/store with rm."
+        }
+      ]
+    },
+    {
+      "id": "terraform",
+      "name": "Terraform / OpenTofu",
+      "rules": [
+        {
+          "path": ".terraform",
+          "markers": [
+            "*.tf",
+            "*.tf.json"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "terraform init",
+          "note": "Provider binaries and module cache, plus backend and workspace pointers (.terraform/environment). Local state file is outside this dir."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.terraform.d/plugin-cache",
+          "clean": "rm -rf ~/.terraform.d/plugin-cache (re-downloaded on init)",
+          "safe_rm": true,
+          "note": "Only if plugin_cache_dir is set.Do not delete the whole ~/.terraform.d (holds CLI credentials)."
+        }
+      ]
+    },
+    {
+      "id": "pulumi",
+      "name": "Pulumi",
+      "rules": [],
+      "caches": [
+        {
+          "path": "~/.pulumi/plugins",
+          "clean": "pulumi plugin rm --all -y (removes entire plugin cache)",
+          "safe_rm": true,
+          "note": "Provider plugins, re-installed on demand.Never delete ~/.pulumi/credentials.json or local-backend stack state."
+        }
+      ]
+    },
+    {
+      "id": "serverless",
+      "name": "Serverless Framework",
+      "rules": [
+        {
+          "path": ".serverless",
+          "markers": [
+            "serverless.yml",
+            "serverless.yaml",
+            "serverless.ts",
+            "serverless.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sls package (or sls deploy)",
+          "note": "Packaged zips and CloudFormation outputs. Deployed state lives in AWS."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "aws-sam",
+      "name": "AWS SAM",
+      "rules": [
+        {
+          "path": ".aws-sam",
+          "markers": [
+            "template.yaml",
+            "template.yml",
+            "samconfig.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sam build",
+          "note": "SAM build output."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "cdk",
+      "name": "AWS CDK",
+      "rules": [
+        {
+          "path": "cdk.out",
+          "markers": [
+            "cdk.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "cdk synth",
+          "note": "Synthesized CloudFormation output. Regenerable."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "vagrant",
+      "name": "Vagrant",
+      "rules": [
+        {
+          "path": ".vagrant",
+          "markers": [
+            "Vagrantfile"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "vagrant up (creates a new VM; old VM state lost)",
+          "note": "WARN: holds VM machine IDs that map to VM-provider disks. Run vagrant destroy first, or the VM is orphaned."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.vagrant.d/boxes",
+          "clean": "vagrant box prune / vagrant box remove <name>",
+          "safe_rm": false,
+          "note": "Downloaded base boxes. Usually re-downloadable, but deleting the parent ~/.vagrant.d can remove keys and other data."
+        }
+      ]
+    },
+    {
+      "id": "unity",
+      "name": "Unity",
+      "rules": [
+        {
+          "path": "Library",
+          "markers": [
+            "ProjectSettings/ProjectVersion.txt"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "open project in Unity Hub (full reimport, can be very slow)",
+          "note": "Import cache. Also requires sibling Assets/ dir (AND logic not supported by simple marker list)."
+        },
+        {
+          "path": "Temp",
+          "markers": [
+            "ProjectSettings/ProjectVersion.txt"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "open project in Unity (regenerates)",
+          "note": "Editor temp files. Also requires sibling Assets/."
+        },
+        {
+          "path": "Obj",
+          "markers": [
+            "ProjectSettings/ProjectVersion.txt"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "build in Unity (regenerates)",
+          "note": "Build intermediates. Also requires sibling Assets/."
+        },
+        {
+          "path": "Logs",
+          "markers": [
+            "ProjectSettings/ProjectVersion.txt"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "open project in Unity (regenerates)",
+          "note": "Editor logs."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "unreal",
+      "name": "Unreal Engine",
+      "rules": [
+        {
+          "path": "Binaries",
+          "markers": [
+            "*.uproject"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "open .uproject / build with UnrealBuildTool (rebuild)",
+          "note": "Compiled editor and game binaries. Parent is the project dir holding the .uproject."
+        },
+        {
+          "path": "Intermediate",
+          "markers": [
+            "*.uproject"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "open .uproject (rebuild)",
+          "note": "Build intermediates."
+        },
+        {
+          "path": "DerivedDataCache",
+          "markers": [
+            "*.uproject"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "open project (DDC rebuilds, slow)",
+          "note": "Cooked asset cache: regenerable but slow."
+        },
+        {
+          "path": "Saved",
+          "markers": [
+            "*.uproject"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "n/a (may lose user data)",
+          "note": "Contains Logs, Crashes, Autosaves, and can hold SaveGames and Screenshots (user data). Search did not verify exact contents; treat as high."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "godot",
+      "name": "Godot",
+      "rules": [
+        {
+          "path": ".godot",
+          "markers": [
+            "project.godot"
+          ],
+          "risk": "low",
+          "default": false,
+          "restore": "reopen project in Godot (re-imports, slow)",
+          "note": "Import cache and editor state (open scenes). Default off: some guides say cfg/ and bin files hold UIDs and scene caches."
+        },
+        {
+          "path": ".import",
+          "markers": [
+            "project.godot"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "reopen project in Godot (re-imports)",
+          "note": "Godot 3 import cache dir. In Godot 4 the per-asset .import files are committed sidecars and must NOT be deleted; the tool should match only directories."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "latex",
+      "name": "LaTeX",
+      "rules": [
+        {
+          "path": "_minted-*",
+          "markers": [
+            "*.tex"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "re-run latex with -shell-escape",
+          "note": "Glob. minted pygments cache."
+        },
+        {
+          "path": ".texpadtmp",
+          "markers": [
+            "*.tex"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "TeXpad regenerates",
+          "note": "TeXpad temp dir."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "jupyter-ml",
+      "name": "Jupyter / ML",
+      "rules": [
+        {
+          "path": ".ipynb_checkpoints",
+          "markers": [
+            "*.ipynb"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "Jupyter recreates on save",
+          "note": "Notebook autosave copies."
+        },
+        {
+          "path": "wandb",
+          "markers": [
+            "*.py",
+            "requirements.txt",
+            "pyproject.toml",
+            "setup.py"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "re-run training (offline runs cannot be re-created)",
+          "note": "W&B run logs. Offline runs not yet synced are data; check with wandb sync first."
+        },
+        {
+          "path": "mlruns",
+          "markers": [
+            "*.py",
+            "requirements.txt",
+            "pyproject.toml",
+            "setup.py"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "re-run experiments",
+          "note": "MLflow tracking store: params, metrics, artifacts. Local-only experiment history."
+        },
+        {
+          "path": "lightning_logs",
+          "markers": [
+            "*.py",
+            "requirements.txt",
+            "pyproject.toml",
+            "setup.py"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "re-run training",
+          "note": "Contains version_N/checkpoints; often model weights. Excluded by default per brief."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cache/huggingface",
+          "clean": "huggingface-cli delete-cache (or hf cache commands; UNVERIFIED name for current CLI)",
+          "safe_rm": true,
+          "note": "WARN: model weights, large, re-download cost. Do NOT delete ~/.cache/huggingface/token (auth)."
+        },
+        {
+          "path": "~/.cache/torch",
+          "clean": "No official clean; rm -rf ~/.cache/torch/hub (re-downloaded)",
+          "safe_rm": true,
+          "note": "torch hub weights. WARN: re-download cost."
+        },
+        {
+          "path": "~/.ollama/models",
+          "clean": "ollama rm <model> (per model; ollama list to inspect)",
+          "safe_rm": false,
+          "note": "NOT a cache: user-pulled and user-created models. Never auto-delete."
+        }
+      ]
+    },
+    {
+      "id": "docs-generators",
+      "name": "Docs generators",
+      "rules": [
+        {
+          "path": "_build",
+          "markers": [
+            "conf.py"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sphinx-build -b html . _build/html (or make html)",
+          "note": "Sphinx output. Same name as Elixir/Erlang/OCaml _build, disambiguated by conf.py."
+        },
+        {
+          "path": "site",
+          "markers": [
+            "mkdocs.yml",
+            "mkdocs.yaml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "mkdocs build",
+          "note": "MkDocs output. Generic name; high by policy."
+        },
+        {
+          "path": "resources/_gen",
+          "markers": [
+            "hugo.toml",
+            "hugo.yaml",
+            "hugo.json",
+            "config.toml",
+            "config.yaml",
+            "config.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "hugo build (regenerates processed images)",
+          "note": "Hugo processed-resource cache. Nested path: config is at project root."
+        },
+        {
+          "path": "public",
+          "markers": [
+            "hugo.toml",
+            "hugo.yaml",
+            "hugo.json",
+            "config.toml",
+            "config.yaml",
+            "config.json"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "hugo build",
+          "note": "Hugo output. Generic name; high by policy."
+        },
+        {
+          "path": "_site",
+          "markers": [
+            "_config.yml",
+            "_config.yaml",
+            "_config.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "bundle exec jekyll build",
+          "note": "Jekyll output."
+        },
+        {
+          "path": ".jekyll-cache",
+          "markers": [
+            "_config.yml",
+            "_config.yaml",
+            "_config.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "jekyll rebuilds",
+          "note": "Jekyll build cache."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "general-tooling",
+      "name": "General tooling caches",
+      "rules": [
+        {
+          "path": ".sass-cache",
+          "markers": [
+            "config.rb",
+            "*.scss",
+            "*.sass"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "recompiled on next sass / compass run",
+          "note": "Sass compile cache."
+        },
+        {
+          "path": ".devenv",
+          "markers": [
+            "devenv.nix",
+            "devenv.yaml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "devenv shell (rebuilds env)",
+          "note": "WARN: .devenv/state can hold service data (e.g. local database files). Inspect before removing."
+        },
+        {
+          "path": ".terragrunt-cache",
+          "markers": [
+            "terragrunt.hcl"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "terragrunt init",
+          "note": "Terragrunt module copies and provider cache."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cache/pre-commit",
+          "clean": "pre-commit clean (official; removes the global pre-commit cache)",
+          "safe_rm": true,
+          "note": "Global pre-commit hook environments. Project .pre-commit-config.yaml is not affected."
+        },
+        {
+          "path": "~/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw",
+          "clean": "docker system prune (add -a for unused images; --volumes removes volumes); Docker Desktop: Troubleshoot > Clean / Purge data",
+          "safe_rm": false,
+          "note": "Docker VM disk image. Do NOT rm or truncate it; the prune commands reclaim space inside the VM. Docker CLI present at /usr/local/bin/docker."
+        }
+      ]
+    },
+    {
+      "id": "homebrew",
+      "name": "Homebrew",
+      "rules": [],
+      "caches": [
+        {
+          "path": "~/Library/Caches/Homebrew",
+          "clean": "brew cleanup -s (scrubs the download cache); brew cleanup --prune=all for old versions too",
+          "safe_rm": true,
+          "note": "Downloaded bottles and sources.Prefer brew over rm."
+        }
+      ]
+    },
+    {
+      "id": "jetbrains",
+      "name": "JetBrains IDEs",
+      "rules": [],
+      "caches": [
+        {
+          "path": "~/Library/Caches/JetBrains",
+          "clean": "Close the IDE, then File > Invalidate Caches in the IDE (or rm after quitting)",
+          "safe_rm": true,
+          "note": "IDE indexes and caches; rebuilt on next launch (slow)."
+        }
+      ]
+    }
+  ]
+}

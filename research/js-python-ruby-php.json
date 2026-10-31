@@ -1,0 +1,666 @@
+{
+  "plugins": [
+    {
+      "id": "node",
+      "name": "Node.js (npm, yarn, pnpm, bun, deno)",
+      "rules": [
+        {
+          "path": "node_modules",
+          "markers": [
+            "package.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "npm install (or yarn install / pnpm install / bun install, matching the lockfile)",
+          "note": "Always regenerable from package.json plus lockfile. Without a lockfile, versions can drift on reinstall. Yarn PnP projects have no node_modules, so this rule simply will not match them. Manually linked packages (npm link) are lost."
+        },
+        {
+          "path": ".yarn/cache",
+          "markers": [
+            "package.json"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "yarn install",
+          "note": "Markers are checked in the project root, the directory that holds .yarn. Zero-Installs projects commit this directory on purpose, so the git-tracked guard must catch it. Untracked .yarn/cache is an ordinary download cache. Off by default because restoring it needs the network."
+        },
+        {
+          "path": ".yarn/unplugged",
+          "markers": [
+            "package.json"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "yarn install",
+          "note": "Holds packages unpacked for native builds or tooling that needs real files on disk. Yarn regenerates it from the cache. Sources disagree on whether it should be committed, so rely on the git-tracked guard. Yarn PnP files (.pnp.cjs, .pnp.loader.mjs) and .yarn/install-state.gz are files, not directories, so they are never matched."
+        },
+        {
+          "path": ".pnpm-store",
+          "markers": [
+            "pnpm-lock.yaml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pnpm install",
+          "note": "Project-local pnpm store, which only exists when store-dir is set in .npmrc. The default store is global (see caches below)."
+        },
+        {
+          "path": "vendor",
+          "markers": [
+            "deno.json",
+            "deno.jsonc"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "deno vendor",
+          "note": "Output of 'deno vendor', which teams often commit on purpose for offline or reproducible builds. Treat it as source. Only matches projects that use deno.json or deno.jsonc. A plain vendor dir in a Node project is not matched."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.npm/_cacache",
+          "clean": "npm cache clean --force",
+          "safe_rm": true,
+          "note": "npm content-addressed cache.~/.npm also holds _npx and _logs, which are disposable. Do not delete ~/.npmrc, which is config."
+        },
+        {
+          "path": "~/Library/Caches/Yarn",
+          "clean": "yarn cache clean",
+          "safe_rm": true,
+          "note": "Yarn Classic (v1) global cache.Confirm the location with 'yarn cache dir'."
+        },
+        {
+          "path": "~/.yarn/berry/cache",
+          "clean": "yarn cache clean --all",
+          "safe_rm": true,
+          "note": "Yarn Berry global cache, when globalFolder is at its default.Confirm with 'yarn config get globalFolder'. Unverified: the --all flag was not checked against official Yarn docs."
+        },
+        {
+          "path": "~/Library/pnpm/store",
+          "clean": "pnpm store prune",
+          "safe_rm": false,
+          "note": "Content-addressable store that node_modules hard-links into.Prune removes only packages that no project references. Sources disagree on the default (~/Library/pnpm/store vs ~/.pnpm-store on older versions), so run 'pnpm store path' to find the real one. Deleting the whole store is not a supported operation."
+        },
+        {
+          "path": "~/Library/Caches/pnpm",
+          "clean": "none official",
+          "safe_rm": true,
+          "note": "Pruning the store does not touch it. Contents were not verified against official docs."
+        },
+        {
+          "path": "~/.bun/install/cache",
+          "clean": "bun pm cache rm",
+          "safe_rm": true,
+          "note": "Bun global package cache, one directory per name@version.~/.bun also contains the bun binary, so only remove the install/cache subdirectory. Override with BUN_INSTALL_CACHE_DIR."
+        },
+        {
+          "path": "~/Library/Caches/bun",
+          "clean": "none known",
+          "safe_rm": false,
+          "note": "Inspect before deleting."
+        },
+        {
+          "path": "~/Library/Caches/deno",
+          "clean": "deno clean",
+          "safe_rm": true,
+          "note": "Default DENO_DIR on macOS per official docs. Holds deps, gen and npm subdirectories.Override with DENO_DIR."
+        },
+        {
+          "path": "~/Library/Caches/ms-playwright",
+          "clean": "npx playwright uninstall --all",
+          "safe_rm": true,
+          "note": "Downloaded Chromium, Firefox and WebKit builds.Uninstalling the npm package does not remove them. Override with PLAYWRIGHT_BROWSERS_PATH. Re-download is needed on the next test run."
+        },
+        {
+          "path": "~/.cache/puppeteer",
+          "clean": "npx @puppeteer/browsers clear",
+          "safe_rm": true,
+          "note": "Downloaded browsers, default since Puppeteer v19.Override with PUPPETEER_CACHE_DIR. The clear command comes from third-party sources, not official Puppeteer docs. Verify before relying on it. System Chrome is not affected."
+        },
+        {
+          "path": "~/Library/Caches/node-gyp",
+          "clean": "none official",
+          "safe_rm": true,
+          "note": "Node headers downloaded for native module builds.Deleting it means the next native build needs network access to re-fetch headers. Offline builds will fail until then."
+        },
+        {
+          "path": "~/Library/Caches/electron",
+          "clean": "none official",
+          "safe_rm": true,
+          "note": "Electron binary zips.Re-downloaded on the next install. electron-builder uses a separate cache at ~/Library/Caches/electron-builder."
+        },
+        {
+          "path": "~/Library/Caches/next-swc",
+          "clean": "none official",
+          "safe_rm": true,
+          "note": "Next.js SWC native binary cache.Re-downloaded as needed. Contents were not verified against official docs."
+        },
+        {
+          "path": "~/Library/Caches/typescript",
+          "clean": "none official",
+          "safe_rm": true,
+          "note": "Likely editor or tsserver cache, but it was not verified. Inspect first."
+        }
+      ]
+    },
+    {
+      "id": "js-frameworks",
+      "name": "JavaScript frameworks, bundlers and test tooling",
+      "rules": [
+        {
+          "path": ".next",
+          "markers": [
+            "next.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "next build (or npm run dev)",
+          "note": "Next.js build output and cache. Config-less Next apps are missed on purpose, because package.json alone is too generic a marker."
+        },
+        {
+          "path": "out",
+          "markers": [
+            "next.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "next build (with output: 'export')",
+          "note": "Static export output. Only exists when output is 'export'. The name is generic, so it stays off by default even with the marker. Some users keep it as a deploy artifact."
+        },
+        {
+          "path": ".nuxt",
+          "markers": [
+            "nuxt.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "nuxi prepare (or npm run dev)",
+          "note": "Nuxt generated types and build cache."
+        },
+        {
+          "path": ".output",
+          "markers": [
+            "nuxt.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "nuxi build",
+          "note": "Nitro build output for Nuxt. Regenerable with a build."
+        },
+        {
+          "path": ".svelte-kit",
+          "markers": [
+            "svelte.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "svelte-kit sync (or npm run dev / build)",
+          "note": "SvelteKit generated output and types."
+        },
+        {
+          "path": ".astro",
+          "markers": [
+            "astro.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "astro sync (or astro dev / build)",
+          "note": "Astro generated types and content collection cache."
+        },
+        {
+          "path": ".vite",
+          "markers": [
+            "vite.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "vite (dev server or build)",
+          "note": "Vite dependency-optimisation cache. Vite 5 and later put it in node_modules/.vite, so this rule only matters for older or custom setups."
+        },
+        {
+          "path": ".turbo",
+          "markers": [
+            "turbo.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "turbo run build",
+          "note": "Local Turborepo task cache. Remote cache lives on Vercel and is unaffected."
+        },
+        {
+          "path": ".parcel-cache",
+          "markers": [],
+          "risk": "low",
+          "default": true,
+          "restore": "parcel build (or parcel serve)",
+          "note": "Parcel cache. The name is unambiguous, so no markers are needed."
+        },
+        {
+          "path": ".cache",
+          "markers": [
+            "gatsby-config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "gatsby develop (or gatsby build)",
+          "note": ".cache is a generic name used by many tools. Match it only when gatsby-config.* is present in the project root."
+        },
+        {
+          "path": "public",
+          "markers": [
+            "gatsby-config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "gatsby build",
+          "note": "Gatsby generated site. Static assets belong in static/, so public is output. The gatsby-config marker makes the match safe, but the name is generic, so it stays off by default."
+        },
+        {
+          "path": "public/build",
+          "markers": [
+            "remix.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "npm run build",
+          "note": "Remix (v1 or legacy v2) client assets. Remix on Vite may have no remix.config, so it will not match there."
+        },
+        {
+          "path": "build",
+          "markers": [
+            "remix.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "npm run build",
+          "note": "Remix server build output. Generic name, so off by default even with the marker."
+        },
+        {
+          "path": "build",
+          "markers": [
+            "docusaurus.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "docusaurus build",
+          "note": "Docusaurus static site. The marker is specific, but the name is generic, so it stays off by default."
+        },
+        {
+          "path": ".expo",
+          "markers": [
+            "app.json",
+            "app.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "npx expo start",
+          "note": "Expo local dev state, including devices and settings files. Regenerated on use, but it can hold per-developer state. Native ios/ and android/ folders are not cache and are not matched."
+        },
+        {
+          "path": ".angular",
+          "markers": [
+            "angular.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "ng build (or ng serve)",
+          "note": "Angular CLI build cache at .angular/cache."
+        },
+        {
+          "path": ".docusaurus",
+          "markers": [
+            "docusaurus.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "docusaurus start",
+          "note": "Docusaurus generated data."
+        },
+        {
+          "path": ".vercel/output",
+          "markers": [
+            "package.json",
+            "vercel.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "vercel build",
+          "note": "Vercel Build Output API directory. Never match or delete .vercel/project.json, which links the directory to a Vercel project and cannot be regenerated without vercel link. This rule only matches output."
+        },
+        {
+          "path": ".wrangler",
+          "markers": [
+            "wrangler.toml",
+            "wrangler.json",
+            "wrangler.jsonc"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "wrangler dev",
+          "note": ".wrangler/state holds local D1, KV, R2 and Durable Object data, which is user data. Deleting it wipes local dev databases. Only the tmp subdirectory is safe to remove. Keep this rule off by default, or narrow it to .wrangler/tmp."
+        },
+        {
+          "path": "storybook-static",
+          "markers": [
+            ".storybook"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "storybook build",
+          "note": "Static Storybook build output. The .storybook directory is the marker."
+        },
+        {
+          "path": "coverage",
+          "markers": [
+            "jest.config.*",
+            "vitest.config.*",
+            ".nycrc*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "rerun tests with coverage enabled",
+          "note": "Generic name. Match only when a test-runner or coverage config is present. A coverage dir in a project without one should not match. Committed coverage (badges, reports) is caught by the git guard."
+        },
+        {
+          "path": ".nyc_output",
+          "markers": [],
+          "risk": "low",
+          "default": true,
+          "restore": "rerun nyc or the test suite",
+          "note": "nyc temporary coverage data. The name is unambiguous."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "rules": [
+        {
+          "path": "venv",
+          "markers": [
+            "pyproject.toml",
+            "requirements.txt",
+            "setup.py",
+            "setup.cfg",
+            "Pipfile",
+            "poetry.lock",
+            "uv.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "python -m venv venv && pip install -r requirements.txt (or uv sync / poetry install)",
+          "note": "Only matched when pyvenv.cfg is inside. Venvs can hold manual installs, so off by default."
+        },
+        {
+          "path": ".venv",
+          "markers": [
+            "pyproject.toml",
+            "requirements.txt",
+            "setup.py",
+            "setup.cfg",
+            "Pipfile",
+            "poetry.lock",
+            "uv.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "uv sync (or poetry install / pip install -r requirements.txt)",
+          "note": "Only matched when pyvenv.cfg is inside. Regenerable from the lockfile but can be slow and may hold manual installs."
+        },
+        {
+          "path": "env",
+          "markers": [
+            "pyproject.toml",
+            "requirements.txt",
+            "setup.py",
+            "setup.cfg",
+            "Pipfile",
+            "poetry.lock",
+            "uv.lock"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "python -m venv env && pip install -r requirements.txt",
+          "note": "Very generic name: only matched when pyvenv.cfg is inside."
+        },
+        {
+          "path": "__pycache__",
+          "markers": [],
+          "risk": "low",
+          "default": true,
+          "restore": "automatic on next import",
+          "note": "Bytecode cache. The name is unambiguous and it is almost never committed."
+        },
+        {
+          "path": ".pytest_cache",
+          "markers": [],
+          "risk": "low",
+          "default": true,
+          "restore": "pytest (regenerates on next run)",
+          "note": "pytest cache of last-failed state. Losing it only resets the --lf and --ff ordering."
+        },
+        {
+          "path": ".mypy_cache",
+          "markers": [],
+          "risk": "low",
+          "default": true,
+          "restore": "mypy . (rebuilds on next run)",
+          "note": "mypy incremental cache. It only slows the next run."
+        },
+        {
+          "path": ".ruff_cache",
+          "markers": [],
+          "risk": "low",
+          "default": true,
+          "restore": "ruff check (rebuilds on next run)",
+          "note": "Ruff cache."
+        },
+        {
+          "path": ".tox",
+          "markers": [
+            "tox.ini",
+            "pyproject.toml",
+            "setup.cfg"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "tox",
+          "note": "One virtualenv per tox environment. Regenerable but slow. Off by default."
+        },
+        {
+          "path": ".nox",
+          "markers": [
+            "noxfile.py"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "nox",
+          "note": "nox virtualenvs. Regenerable but slow. Off by default."
+        },
+        {
+          "path": ".hypothesis",
+          "markers": [
+            "pyproject.toml",
+            "setup.cfg",
+            "setup.py",
+            "tox.ini"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "rerun the Hypothesis test suite",
+          "note": "Hypothesis example database. Deleting it loses saved failing inputs, so failures may not reproduce until they are found again. Off by default."
+        },
+        {
+          "path": "*.egg-info",
+          "markers": [
+            "setup.py",
+            "setup.cfg",
+            "pyproject.toml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pip install -e . (or python -m build)",
+          "note": "setuptools metadata in the project root (flat layout). Deleting it can break an existing editable install until the package is reinstalled."
+        },
+        {
+          "path": "src/*.egg-info",
+          "markers": [
+            "setup.py",
+            "setup.cfg",
+            "pyproject.toml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pip install -e . (or python -m build)",
+          "note": "src-layout variant. Same editable-install caveat as the flat rule."
+        },
+        {
+          "path": "build",
+          "markers": [
+            "setup.py",
+            "setup.cfg"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "python -m build (or pip install -e .)",
+          "note": "setuptools scratch and build output. Generic name, so the markers make the match safe-ish, but it stays off by default."
+        },
+        {
+          "path": "dist",
+          "markers": [
+            "setup.py",
+            "setup.cfg",
+            "pyproject.toml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "python -m build",
+          "note": "Holds built wheels and sdists, which are often release artifacts that were already uploaded. They cannot be rebuilt bit-for-bit. Off by default."
+        },
+        {
+          "path": "__pypackages__",
+          "markers": [
+            "pdm.lock",
+            "pyproject.toml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pdm install",
+          "note": "PDM project-local packages. Regenerable from pdm.lock but slow. Off by default."
+        },
+        {
+          "path": ".ipynb_checkpoints",
+          "markers": [],
+          "risk": "medium",
+          "default": false,
+          "restore": "none (Jupyter autosave history is not regenerated)",
+          "note": "Notebook autosave snapshots. They are history, not cache, so deleting them loses recovery points. The notebook itself is not touched. Off by default."
+        },
+        {
+          "path": "htmlcov",
+          "markers": [],
+          "risk": "low",
+          "default": true,
+          "restore": "coverage html",
+          "note": "coverage.py HTML report. The name is unambiguous."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/pip",
+          "clean": "pip cache purge",
+          "safe_rm": true,
+          "note": "pip wheel and HTTP cache.Confirm the location with 'pip cache dir'. Never touches installed packages or venvs."
+        },
+        {
+          "path": "~/.cache/uv",
+          "clean": "uv cache clean",
+          "safe_rm": false,
+          "note": "uv global cache.Sources disagree on the macOS default (~/Library/Caches/uv vs ~/.cache/uv), so confirm with 'uv cache dir'. Prefer 'uv cache clean' over manual deletion. Clearing it breaks venvs that were installed with UV_LINK_MODE=symlink."
+        },
+        {
+          "path": "~/Library/Caches/pypoetry",
+          "clean": "poetry cache clear --all <repo> (verify syntax with 'poetry cache clear --help')",
+          "safe_rm": false,
+          "note": "Poetry cache.Contains virtualenvs created by Poetry when virtualenvs.in-project is false, so a blanket rm can delete working environments. Use the poetry command. Syntax differs between sources."
+        },
+        {
+          "path": "~/.cache/pre-commit",
+          "clean": "pre-commit clean",
+          "safe_rm": true,
+          "note": "pre-commit hook repos and environments.'pre-commit clean' is the official route. 'pre-commit gc' removes only unused repos. Override with PRE_COMMIT_HOME."
+        },
+        {
+          "path": "~/.cache/gem",
+          "clean": "none verified",
+          "safe_rm": false,
+          "note": "Purpose not verified against docs, so inspect it before deleting."
+        },
+        {
+          "path": "~/.gem",
+          "clean": "none (gem cleanup only removes old installed gem versions, not cache)",
+          "safe_rm": false,
+          "note": "RubyGems user directory.Holds the credentials file with the RubyGems API key. Never delete it blindly."
+        }
+      ]
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "rules": [
+        {
+          "path": "vendor/bundle",
+          "markers": [
+            "Gemfile"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "bundle install",
+          "note": "Nested path. The matched bundle directory's parent must be vendor, and the Gemfile marker is checked in the top directory, two levels up. Regenerable but slow to reinstall. Off by default."
+        },
+        {
+          "path": ".bundle",
+          "markers": [
+            "Gemfile"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "bundle config set --local ... (re-create the settings)",
+          "note": "Per-project Bundler config. The config file can hold private gem source credentials and per-project settings, so it is not cache. Do not delete automatically."
+        }
+      ],
+      "caches": []
+    },
+    {
+      "id": "php",
+      "name": "PHP (Composer)",
+      "rules": [
+        {
+          "path": "vendor",
+          "markers": [
+            "composer.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "composer install",
+          "note": "Regenerable from composer.lock. Require the lockfile, because composer.json alone is too generic. Some teams commit vendor or patch it by hand, so the git guard matters. Off by default."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/composer",
+          "clean": "composer clear-cache",
+          "safe_rm": true,
+          "note": "Composer package cache.The default cache dir is confirmed by Composer source; the older ~/.composer/cache path may still appear. Confirm with 'composer config -g cache-dir'. Per-package clearing is not supported."
+        },
+        {
+          "path": "~/.composer",
+          "clean": "none",
+          "safe_rm": false,
+          "note": "Composer home.Holds config.json and auth.json, which store tokens. Do not delete it. Only ~/.composer/cache is a cache, and it may not exist on current versions."
+        }
+      ]
+    }
+  ]
+}

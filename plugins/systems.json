@@ -1,0 +1,325 @@
+{
+  "plugins": [
+    {
+      "id": "rust",
+      "name": "Rust",
+      "rules": [
+        {
+          "path": "target",
+          "markers": [
+            "Cargo.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "cargo build",
+          "note": "Cargo build output; always regenerable. Parent is the crate or workspace root."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cargo/registry/cache",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "downloaded .crate files"
+        },
+        {
+          "path": "~/.cargo/registry/src",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "extracted crate sources"
+        },
+        {
+          "path": "~/.cargo/git/checkouts",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/.cargo/git/db",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "rules": [
+        {
+          "path": "vendor",
+          "markers": [
+            "go.mod"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "go mod vendor",
+          "note": "Often COMMITTED, so treat as source. Only offer when vendor/ is untracked (gitignored). If any file is git-tracked the tool's guard must skip it; never offer a committed vendor/. Deleting it switches the build back to module mode, which is the default anyway."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/go/pkg/mod",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "go clean -modcache",
+          "note": "module cache (read-only files handled)"
+        },
+        {
+          "path": "~/Library/Caches/go-build",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "go clean -cache"
+        },
+        {
+          "path": "~/Library/Caches/golangci-lint",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/Library/Caches/gopls",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "cpp",
+      "name": "C/C++",
+      "rules": [
+        {
+          "path": "build",
+          "markers": [
+            "CMakeLists.txt"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "cmake -S . -B build && cmake --build build",
+          "note": "Generic name. Only offer when build/CMakeCache.txt exists inside the match, and never when build/ holds tracked files. Makefile or Meson projects need their own markers and are not covered by this rule."
+        },
+        {
+          "path": "cmake-build-*",
+          "markers": [
+            "CMakeLists.txt"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "Reopen in CLion, or cmake -S . -B cmake-build-debug",
+          "note": "CLion's default out-of-source dirs (debug, release, relwithdebinfo and so on). The glob is specific enough that the marker is a safety check only."
+        },
+        {
+          "path": "out",
+          "markers": [
+            "CMakeLists.txt",
+            "CMakePresets.json"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "cmake --preset <name> (Visual Studio writes out/build/<config>)",
+          "note": "Visual Studio CMake output lives under out/. Generic name, so high risk. The same name is also an IntelliJ output dir in the jvm plugin, which uses different markers."
+        },
+        {
+          "path": ".cache/clangd",
+          "markers": [
+            "compile_commands.json",
+            "CMakeLists.txt",
+            "meson.build",
+            ".clangd"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "Reopen the editor; clangd re-indexes automatically",
+          "note": "clangd index cache. path is nested, so markers are checked in the project root (the directory containing .cache). Do not delete the rest of .cache if it holds other tools' data."
+        },
+        {
+          "path": "builddir",
+          "markers": [
+            "meson.build"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "meson setup builddir",
+          "note": "Meson's conventional build dir. Users may name it differently, so the marker is the safety check."
+        },
+        {
+          "path": ".xmake",
+          "markers": [
+            "xmake.lua"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "xmake",
+          "note": "xmake per-project cache and build state."
+        },
+        {
+          "path": "vcpkg_installed",
+          "markers": [
+            "vcpkg.json"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "vcpkg install (manifest mode)",
+          "note": "Manifest-mode vcpkg install tree. Regenerable but rebuilds every dependency from source, which is slow. vcpkg.json marks manifest mode."
+        },
+        {
+          "path": "autom4te.cache",
+          "markers": [
+            "configure.ac",
+            "configure"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "autoreconf -fi",
+          "note": "Autotools m4 cache, regenerated by autoconf/autoreconf."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/ccache",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "ccache --clear"
+        },
+        {
+          "path": "~/.ccache",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/Library/Caches/Mozilla.sccache",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/.cache/vcpkg/archives",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "vcpkg binary cache"
+        },
+        {
+          "path": "~/.conan2/p",
+          "safe_rm": false,
+          "risk": "low",
+          "clean": "conan cache clean *"
+        }
+      ]
+    },
+    {
+      "id": "bazel",
+      "name": "Bazel",
+      "rules": [],
+      "caches": [
+        {
+          "path": "/private/var/tmp/_bazel_$USER",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "all Bazel output bases; stop Bazel servers first"
+        },
+        {
+          "path": "~/Library/Caches/bazel",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "Bazel 9+ output root"
+        },
+        {
+          "path": "~/Library/Caches/bazelisk",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "downloaded Bazel binaries"
+        }
+      ]
+    },
+    {
+      "id": "buck",
+      "name": "Buck",
+      "rules": [
+        {
+          "path": "buck-out",
+          "markers": [
+            ".buckconfig"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "buck2 build",
+          "note": "Buck2 output directory. The .buckconfig marker identifies a Buck project."
+        }
+      ]
+    },
+    {
+      "id": "zig",
+      "name": "Zig",
+      "rules": [
+        {
+          "path": "zig-cache",
+          "markers": [
+            "build.zig"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "zig build",
+          "note": "Older Zig local cache name (pre-.zig-cache default)."
+        },
+        {
+          "path": ".zig-cache",
+          "markers": [
+            "build.zig"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "zig build",
+          "note": "Current Zig local cache (default next to build.zig). Overridable via --cache-dir or ZIG_LOCAL_CACHE_DIR."
+        },
+        {
+          "path": "zig-out",
+          "markers": [
+            "build.zig"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "zig build",
+          "note": "Default install prefix for zig build install. Regenerable."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cache/zig",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/Library/Caches/zig",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "nim",
+      "name": "Nim",
+      "rules": [
+        {
+          "path": "nimcache",
+          "markers": [
+            "*.nimble",
+            "*.nim"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "nim c <main.nim> or nimble build",
+          "note": "Compiler-generated C intermediates. Regenerated on next compile."
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "D",
+      "rules": [],
+      "caches": [
+        {
+          "path": "~/.dub/packages",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "fetched dub packages"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "plugins": [
+    {
+      "id": "latex",
+      "name": "LaTeX",
+      "rules": [
+        {
+          "path": "_minted-*",
+          "markers": [
+            "*.tex"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "re-run latex with -shell-escape",
+          "note": "Glob. minted pygments cache."
+        },
+        {
+          "path": ".texpadtmp",
+          "markers": [
+            "*.tex"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "TeXpad regenerates",
+          "note": "TeXpad temp dir."
+        }
+      ]
+    },
+    {
+      "id": "docs-generators",
+      "name": "Docs generators",
+      "rules": [
+        {
+          "path": "_build",
+          "markers": [
+            "conf.py"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sphinx-build -b html . _build/html (or make html)",
+          "note": "Sphinx output. Same name as Elixir/Erlang/OCaml _build, disambiguated by conf.py."
+        },
+        {
+          "path": "site",
+          "markers": [
+            "mkdocs.yml",
+            "mkdocs.yaml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "mkdocs build",
+          "note": "MkDocs output. Generic name; high by policy."
+        },
+        {
+          "path": "resources/_gen",
+          "markers": [
+            "hugo.toml",
+            "hugo.yaml",
+            "hugo.json",
+            "config.toml",
+            "config.yaml",
+            "config.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "hugo build (regenerates processed images)",
+          "note": "Hugo processed-resource cache. Nested path: config is at project root."
+        },
+        {
+          "path": "public",
+          "markers": [
+            "hugo.toml",
+            "hugo.yaml",
+            "hugo.json",
+            "config.toml",
+            "config.yaml",
+            "config.json"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "hugo build",
+          "note": "Hugo output. Generic name; high by policy."
+        },
+        {
+          "path": "_site",
+          "markers": [
+            "_config.yml",
+            "_config.yaml",
+            "_config.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "bundle exec jekyll build",
+          "note": "Jekyll output."
+        },
+        {
+          "path": ".jekyll-cache",
+          "markers": [
+            "_config.yml",
+            "_config.yaml",
+            "_config.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "jekyll rebuilds",
+          "note": "Jekyll build cache."
+        }
+      ]
+    },
+    {
+      "id": "general-tooling",
+      "name": "General tooling caches",
+      "rules": [
+        {
+          "path": ".sass-cache",
+          "markers": [
+            "config.rb",
+            "*.scss",
+            "*.sass"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "recompiled on next sass / compass run",
+          "note": "Sass compile cache."
+        },
+        {
+          "path": ".devenv",
+          "markers": [
+            "devenv.nix",
+            "devenv.yaml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "devenv shell (rebuilds env)",
+          "note": "WARN: .devenv/state can hold service data (e.g. local database files). Inspect before removing."
+        },
+        {
+          "path": ".terragrunt-cache",
+          "markers": [
+            "terragrunt.hcl"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "terragrunt init",
+          "note": "Terragrunt module copies and provider cache."
+        }
+      ]
+    },
+    {
+      "id": "homebrew",
+      "name": "Homebrew",
+      "rules": [],
+      "caches": [
+        {
+          "path": "~/Library/Caches/Homebrew",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "brew cleanup -s",
+          "note": "bottle/download cache"
+        }
+      ]
+    },
+    {
+      "id": "jetbrains",
+      "name": "JetBrains IDEs",
+      "rules": [],
+      "caches": [
+        {
+          "path": "~/Library/Caches/JetBrains",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "IDE indexes; close the IDEs first"
+        }
+      ]
+    }
+  ]
+}

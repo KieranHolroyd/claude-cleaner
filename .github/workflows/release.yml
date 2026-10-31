@@ -1,0 +1,42 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test -short ./...
+      - name: Build darwin arm64, amd64 and universal
+        run: |
+          set -euo pipefail
+          V="${GITHUB_REF_NAME}"
+          LDF="-s -w -X main.version=${V}"
+          mkdir -p dist
+          CGO_ENABLED=1 GOARCH=arm64 CC="clang -arch arm64"  go build -trimpath -ldflags "$LDF" -o dist/arm64/claude-cleaner .
+          CGO_ENABLED=1 GOARCH=amd64 CC="clang -arch x86_64" go build -trimpath -ldflags "$LDF" -o dist/amd64/claude-cleaner .
+          mkdir -p dist/universal
+          lipo -create -output dist/universal/claude-cleaner dist/arm64/claude-cleaner dist/amd64/claude-cleaner
+          for a in arm64 amd64 universal; do
+            codesign --force --sign - dist/$a/claude-cleaner
+            cp README.md LICENSE dist/$a/
+            tar -C dist/$a -czf dist/claude-cleaner_${V}_darwin_${a}.tar.gz claude-cleaner README.md LICENSE
+          done
+          (cd dist && shasum -a 256 *.tar.gz > checksums.txt && cat checksums.txt)
+          dist/universal/claude-cleaner -version
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME}"
+          if gh release view "$V" >/dev/null 2>&1; then
+            gh release upload "$V" dist/*.tar.gz dist/checksums.txt --clobber
+          else
+            gh release create "$V" dist/*.tar.gz dist/checksums.txt --title "$V" --generate-notes
+          fi

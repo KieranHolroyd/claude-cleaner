@@ -1,0 +1,154 @@
+{
+  "plugins": [
+    {
+      "id": "dart",
+      "name": "Dart / Flutter",
+      "rules": [
+        {
+          "path": ".dart_tool",
+          "markers": [
+            "pubspec.yaml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "dart pub get (or flutter pub get)",
+          "note": "Package config and build caches for pub."
+        },
+        {
+          "path": "build",
+          "markers": [
+            "pubspec.yaml"
+          ],
+          "risk": "low",
+          "default": false,
+          "restore": "flutter build / dart run build_runner build",
+          "note": "Build output. Generic name; default off as a precaution."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.pub-cache",
+          "safe_rm": true,
+          "risk": "medium",
+          "clean": "dart pub cache clean --force",
+          "note": "also holds globally activated packages"
+        }
+      ]
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "rules": [
+        {
+          "path": "renv/library",
+          "markers": [
+            "renv.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "renv::restore()",
+          "note": "Nested path: renv.lock is at project root. Packages not recorded in the lockfile are lost. Run renv::status() first."
+        },
+        {
+          "path": ".Rproj.user",
+          "markers": [
+            "*.Rproj"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "reopen project in RStudio (regenerates)",
+          "note": "Per-project RStudio session state."
+        }
+      ]
+    },
+    {
+      "id": "julia",
+      "name": "Julia",
+      "rules": [],
+      "caches": [
+        {
+          "path": "~/.julia/compiled",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "precompile cache; Julia recompiles"
+        }
+      ]
+    },
+    {
+      "id": "lua",
+      "name": "Lua / LuaRocks",
+      "rules": [
+        {
+          "path": "lua_modules",
+          "markers": [
+            "*.rockspec",
+            "luarocks.lock"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "luarocks install --only-deps <rockspec> --tree lua_modules",
+          "note": "Project-local rock tree."
+        }
+      ]
+    },
+    {
+      "id": "perl",
+      "name": "Perl",
+      "rules": [
+        {
+          "path": "local",
+          "markers": [
+            "cpanfile",
+            "cpanfile.snapshot"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "carton install",
+          "note": "Carton-vendored deps. Generic name, so high risk by policy."
+        },
+        {
+          "path": "blib",
+          "markers": [
+            "Makefile.PL",
+            "Build.PL"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "perl Makefile.PL && make (or perl Build.PL && ./Build)",
+          "note": "Build library output."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cpanm/work",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "cpanm build dirs"
+        }
+      ]
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal",
+      "rules": [
+        {
+          "path": "lib",
+          "markers": [
+            "shard.yml"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "shards install",
+          "note": "Shards dependency dir. Generic name; may contain project source. High by policy."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/crystal",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    }
+  ]
+}

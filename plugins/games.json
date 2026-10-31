@@ -1,0 +1,126 @@
+{
+  "plugins": [
+    {
+      "id": "unity",
+      "name": "Unity",
+      "rules": [
+        {
+          "path": "Library",
+          "markers_all": [
+            "Assets",
+            "ProjectSettings"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "open project in Unity Hub (full reimport, can be very slow)",
+          "note": "Unity import cache; re-import can take a while"
+        },
+        {
+          "path": "Temp",
+          "markers_all": [
+            "Assets",
+            "ProjectSettings"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "open project in Unity (regenerates)",
+          "note": "Editor temp files"
+        },
+        {
+          "path": "Obj",
+          "markers_all": [
+            "Assets",
+            "ProjectSettings"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "build in Unity (regenerates)",
+          "note": "Build intermediates"
+        },
+        {
+          "path": "Logs",
+          "markers_all": [
+            "Assets",
+            "ProjectSettings"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "open project in Unity (regenerates)",
+          "note": "Editor logs"
+        }
+      ]
+    },
+    {
+      "id": "unreal",
+      "name": "Unreal Engine",
+      "rules": [
+        {
+          "path": "Binaries",
+          "markers": [
+            "*.uproject"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "open .uproject / build with UnrealBuildTool (rebuild)",
+          "note": "Compiled editor and game binaries. Parent is the project dir holding the .uproject."
+        },
+        {
+          "path": "Intermediate",
+          "markers": [
+            "*.uproject"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "open .uproject (rebuild)",
+          "note": "Build intermediates."
+        },
+        {
+          "path": "DerivedDataCache",
+          "markers": [
+            "*.uproject"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "open project (DDC rebuilds, slow)",
+          "note": "Cooked asset cache: regenerable but slow."
+        },
+        {
+          "path": "Saved",
+          "markers": [
+            "*.uproject"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "n/a (may lose user data)",
+          "note": "Logs, crashes and autosaves, but can also hold SaveGames and Screenshots (user data)"
+        }
+      ]
+    },
+    {
+      "id": "godot",
+      "name": "Godot",
+      "rules": [
+        {
+          "path": ".godot",
+          "markers": [
+            "project.godot"
+          ],
+          "risk": "low",
+          "default": false,
+          "restore": "reopen project in Godot (re-imports, slow)",
+          "note": "Import cache and editor state (open scenes). Default off: some guides say cfg/ and bin files hold UIDs and scene caches."
+        },
+        {
+          "path": ".import",
+          "markers": [
+            "project.godot"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "reopen project in Godot (re-imports)",
+          "note": "Godot 3 import cache (Godot 4 uses .godot)"
+        }
+      ]
+    }
+  ]
+}

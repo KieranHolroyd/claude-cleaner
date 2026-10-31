@@ -1,0 +1,137 @@
+{
+  "plugins": [
+    {
+      "id": "nix",
+      "name": "Nix",
+      "rules": [
+        {
+          "path": ".direnv",
+          "markers": [
+            ".envrc",
+            "flake.nix",
+            "shell.nix"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "direnv allow (nix-direnv rebuilds)",
+          "note": "direnv / nix-direnv cache."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.cache/nix",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "eval/fetch cache (not the store)"
+        }
+      ]
+    },
+    {
+      "id": "terraform",
+      "name": "Terraform / OpenTofu",
+      "rules": [
+        {
+          "path": ".terraform",
+          "markers": [
+            "*.tf",
+            "*.tf.json"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "terraform init",
+          "note": "Provider binaries and module cache, plus backend and workspace pointers (.terraform/environment). Local state file is outside this dir."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.terraform.d/plugin-cache",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "re-downloaded on `terraform init`"
+        }
+      ]
+    },
+    {
+      "id": "pulumi",
+      "name": "Pulumi",
+      "rules": [],
+      "caches": [
+        {
+          "path": "~/.pulumi/plugins",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "provider plugins; re-downloaded"
+        }
+      ]
+    },
+    {
+      "id": "serverless",
+      "name": "Serverless Framework",
+      "rules": [
+        {
+          "path": ".serverless",
+          "markers": [
+            "serverless.yml",
+            "serverless.yaml",
+            "serverless.ts",
+            "serverless.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sls package (or sls deploy)",
+          "note": "Packaged zips and CloudFormation outputs. Deployed state lives in AWS."
+        }
+      ]
+    },
+    {
+      "id": "aws-sam",
+      "name": "AWS SAM",
+      "rules": [
+        {
+          "path": ".aws-sam",
+          "markers": [
+            "template.yaml",
+            "template.yml",
+            "samconfig.toml"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "sam build",
+          "note": "SAM build output."
+        }
+      ]
+    },
+    {
+      "id": "cdk",
+      "name": "AWS CDK",
+      "rules": [
+        {
+          "path": "cdk.out",
+          "markers": [
+            "cdk.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "cdk synth",
+          "note": "Synthesized CloudFormation output. Regenerable."
+        }
+      ]
+    },
+    {
+      "id": "vagrant",
+      "name": "Vagrant",
+      "rules": [
+        {
+          "path": ".vagrant",
+          "markers": [
+            "Vagrantfile"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "vagrant up (creates a new VM; old VM state lost)",
+          "note": "WARN: holds VM machine IDs that map to VM-provider disks. Run vagrant destroy first, or the VM is orphaned."
+        }
+      ]
+    }
+  ]
+}

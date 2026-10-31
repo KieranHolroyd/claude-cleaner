@@ -1,0 +1,405 @@
+{
+  "plugins": [
+    {
+      "id": "node",
+      "name": "Node.js",
+      "rules": [
+        {
+          "path": "node_modules",
+          "markers": [
+            "package.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "npm install (or yarn install / pnpm install / bun install, matching the lockfile)",
+          "note": "Always regenerable from package.json plus lockfile. Without a lockfile, versions can drift on reinstall. Yarn PnP projects have no node_modules, so this rule simply will not match them. Manually linked packages (npm link) are lost."
+        },
+        {
+          "path": ".yarn/cache",
+          "markers": [
+            "package.json"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "yarn install",
+          "note": "Markers are checked in the project root, the directory that holds .yarn. Zero-Installs projects commit this directory on purpose, so the git-tracked guard must catch it. Untracked .yarn/cache is an ordinary download cache. Off by default because restoring it needs the network."
+        },
+        {
+          "path": ".yarn/unplugged",
+          "markers": [
+            "package.json"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "yarn install",
+          "note": "Holds packages unpacked for native builds or tooling that needs real files on disk. Yarn regenerates it from the cache. Sources disagree on whether it should be committed, so rely on the git-tracked guard. Yarn PnP files (.pnp.cjs, .pnp.loader.mjs) and .yarn/install-state.gz are files, not directories, so they are never matched."
+        },
+        {
+          "path": ".pnpm-store",
+          "markers": [
+            "pnpm-lock.yaml"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pnpm install",
+          "note": "Project-local pnpm store, which only exists when store-dir is set in .npmrc. The default store is global (see caches below)."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.npm/_cacache",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "npm cache clean --force",
+          "note": "npm download cache; re-fetched on install"
+        },
+        {
+          "path": "~/.npm/_npx",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "npx package cache"
+        },
+        {
+          "path": "~/Library/Caches/Yarn",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "yarn cache clean"
+        },
+        {
+          "path": "~/.yarn/berry/cache",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "yarn cache clean --mirror"
+        },
+        {
+          "path": "~/Library/pnpm/store",
+          "safe_rm": false,
+          "risk": "low",
+          "clean": "pnpm store prune",
+          "note": "content store hardlinked into node_modules; prune keeps what projects use"
+        },
+        {
+          "path": "~/.local/share/pnpm/store",
+          "safe_rm": false,
+          "risk": "low",
+          "clean": "pnpm store prune"
+        },
+        {
+          "path": "~/Library/Caches/pnpm",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "pnpm metadata cache"
+        },
+        {
+          "path": "~/.bun/install/cache",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "bun pm cache rm"
+        },
+        {
+          "path": "~/.cache/node/corepack",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "corepack package-manager downloads"
+        },
+        {
+          "path": "~/Library/Caches/node-gyp",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "node headers; re-downloaded on native builds"
+        },
+        {
+          "path": "~/Library/Caches/electron",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "Electron binaries; re-downloaded on install"
+        },
+        {
+          "path": "~/Library/Caches/electron-builder",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/Library/Caches/next-swc",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/Library/Caches/typescript",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "tsserver type acquisition cache"
+        },
+        {
+          "path": "~/Library/Caches/ms-playwright",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "browser binaries; `npx playwright install` to restore"
+        },
+        {
+          "path": "~/.cache/puppeteer",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "browser binaries; re-downloaded on install"
+        },
+        {
+          "path": "~/.cache/prisma",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "Prisma engines"
+        }
+      ]
+    },
+    {
+      "id": "deno",
+      "name": "Deno",
+      "rules": [
+        {
+          "path": "vendor",
+          "markers": [
+            "deno.json",
+            "deno.jsonc"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "deno install",
+          "note": "only with \"vendor\": true in deno.json; may be committed"
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Caches/deno",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "deno clean"
+        }
+      ]
+    },
+    {
+      "id": "js-frameworks",
+      "name": "JS frameworks & bundlers",
+      "rules": [
+        {
+          "path": ".next",
+          "markers": [
+            "next.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "next build (or npm run dev)",
+          "note": "Next.js build output and cache. Config-less Next apps are missed on purpose, because package.json alone is too generic a marker."
+        },
+        {
+          "path": "out",
+          "markers": [
+            "next.config.*"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "next build (with output: 'export')",
+          "note": "Static export output. Only exists when output is 'export'. The name is generic, so it stays off by default even with the marker. Some users keep it as a deploy artifact."
+        },
+        {
+          "path": ".nuxt",
+          "markers": [
+            "nuxt.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "nuxi prepare (or npm run dev)",
+          "note": "Nuxt generated types and build cache."
+        },
+        {
+          "path": ".output",
+          "markers": [
+            "nuxt.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "nuxi build",
+          "note": "Nitro build output for Nuxt. Regenerable with a build."
+        },
+        {
+          "path": ".svelte-kit",
+          "markers": [
+            "svelte.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "svelte-kit sync (or npm run dev / build)",
+          "note": "SvelteKit generated output and types."
+        },
+        {
+          "path": ".astro",
+          "markers": [
+            "astro.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "astro sync (or astro dev / build)",
+          "note": "Astro generated types and content collection cache."
+        },
+        {
+          "path": ".vite",
+          "markers": [
+            "vite.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "vite (dev server or build)",
+          "note": "Vite dependency-optimisation cache. Vite 5 and later put it in node_modules/.vite, so this rule only matters for older or custom setups."
+        },
+        {
+          "path": ".turbo",
+          "markers": [
+            "turbo.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "turbo run build",
+          "note": "Local Turborepo task cache. Remote cache lives on Vercel and is unaffected."
+        },
+        {
+          "path": ".parcel-cache",
+          "risk": "low",
+          "default": true,
+          "restore": "parcel build (or parcel serve)",
+          "note": "Parcel cache. The name is unambiguous, so no markers are needed."
+        },
+        {
+          "path": ".cache",
+          "markers": [
+            "gatsby-config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "gatsby develop (or gatsby build)",
+          "note": ".cache is a generic name used by many tools. Match it only when gatsby-config.* is present in the project root."
+        },
+        {
+          "path": "public",
+          "markers": [
+            "gatsby-config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "gatsby build",
+          "note": "Gatsby generated site. Static assets belong in static/, so public is output. The gatsby-config marker makes the match safe, but the name is generic, so it stays off by default."
+        },
+        {
+          "path": "public/build",
+          "markers": [
+            "remix.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "npm run build",
+          "note": "Remix (v1 or legacy v2) client assets. Remix on Vite may have no remix.config, so it will not match there."
+        },
+        {
+          "path": "build",
+          "markers": [
+            "remix.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "npm run build",
+          "note": "Remix server build output. Generic name, so off by default even with the marker."
+        },
+        {
+          "path": "build",
+          "markers": [
+            "docusaurus.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "docusaurus build",
+          "note": "Docusaurus static site. The marker is specific, but the name is generic, so it stays off by default."
+        },
+        {
+          "path": ".expo",
+          "markers": [
+            "app.json",
+            "app.config.*"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "npx expo start",
+          "note": "Expo local dev state, including devices and settings files. Regenerated on use, but it can hold per-developer state. Native ios/ and android/ folders are not cache and are not matched."
+        },
+        {
+          "path": ".angular",
+          "markers": [
+            "angular.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "ng build (or ng serve)",
+          "note": "Angular CLI build cache at .angular/cache."
+        },
+        {
+          "path": ".docusaurus",
+          "markers": [
+            "docusaurus.config.*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "docusaurus start",
+          "note": "Docusaurus generated data."
+        },
+        {
+          "path": ".vercel/output",
+          "markers": [
+            "package.json",
+            "vercel.json"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "vercel build",
+          "note": "Vercel Build Output API directory. Never match or delete .vercel/project.json, which links the directory to a Vercel project and cannot be regenerated without vercel link. This rule only matches output."
+        },
+        {
+          "path": ".wrangler",
+          "markers": [
+            "wrangler.toml",
+            "wrangler.json",
+            "wrangler.jsonc"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "wrangler dev",
+          "note": ".wrangler/state holds local D1, KV, R2 and Durable Object data, which is user data. Deleting it wipes local dev databases. Only the tmp subdirectory is safe to remove. Keep this rule off by default, or narrow it to .wrangler/tmp."
+        },
+        {
+          "path": "storybook-static",
+          "markers": [
+            ".storybook"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "storybook build",
+          "note": "Static Storybook build output. The .storybook directory is the marker."
+        },
+        {
+          "path": "coverage",
+          "markers": [
+            "jest.config.*",
+            "vitest.config.*",
+            ".nycrc*"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "rerun tests with coverage enabled",
+          "note": "Generic name. Match only when a test-runner or coverage config is present. A coverage dir in a project without one should not match. Committed coverage (badges, reports) is caught by the git guard."
+        },
+        {
+          "path": ".nyc_output",
+          "risk": "low",
+          "default": true,
+          "restore": "rerun nyc or the test suite",
+          "note": "nyc temporary coverage data. The name is unambiguous."
+        }
+      ]
+    }
+  ]
+}

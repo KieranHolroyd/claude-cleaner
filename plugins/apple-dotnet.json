@@ -1,0 +1,150 @@
+{
+  "plugins": [
+    {
+      "id": "swift",
+      "name": "Swift/Apple",
+      "rules": [
+        {
+          "path": ".build",
+          "markers": [
+            "Package.swift"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "swift build",
+          "note": "SwiftPM build dir. It can be a symlink on some setups; delete the link, not its target."
+        },
+        {
+          "path": ".swiftpm",
+          "markers": [
+            "Package.swift"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "Reopen the package in Xcode",
+          "note": "SwiftPM Xcode/user state. May hold per-user configuration, so not default."
+        },
+        {
+          "path": "Pods",
+          "markers": [
+            "Podfile"
+          ],
+          "contains": [
+            "Manifest.lock"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "pod install",
+          "note": "CocoaPods install dir. Regenerable but local patches to pods are lost. Some repos commit Pods/, so guard by git tracking."
+        },
+        {
+          "path": "Carthage/Build",
+          "markers": [
+            "Cartfile",
+            "Cartfile.resolved"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "carthage bootstrap --use-xcframeworks",
+          "note": "Nested path: markers checked in the project root (the directory containing Carthage/). Never delete Carthage/Checkouts: those are git clones and may contain local changes."
+        },
+        {
+          "path": "DerivedData",
+          "markers": [
+            "*.xcodeproj",
+            "*.xcworkspace",
+            "Package.swift"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "Build in Xcode (or xcodebuild)",
+          "note": "Project-local derived data. Regenerable."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/Library/Developer/Xcode/DerivedData",
+          "safe_rm": true,
+          "risk": "low",
+          "note": "Xcode build products and indexes"
+        },
+        {
+          "path": "~/Library/Developer/Xcode/iOS DeviceSupport",
+          "safe_rm": true,
+          "risk": "medium",
+          "note": "symbols copied from devices; re-copied on connect"
+        },
+        {
+          "path": "~/Library/Developer/Xcode/watchOS DeviceSupport",
+          "safe_rm": true,
+          "risk": "medium"
+        },
+        {
+          "path": "~/Library/Developer/CoreSimulator/Caches",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/Library/Caches/org.swift.swiftpm",
+          "safe_rm": true,
+          "risk": "low"
+        },
+        {
+          "path": "~/Library/Caches/com.apple.dt.Xcode",
+          "safe_rm": true,
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "rules": [
+        {
+          "path": "bin",
+          "markers": [
+            "*.csproj",
+            "*.fsproj",
+            "*.vbproj",
+            "*.sln"
+          ],
+          "risk": "high",
+          "default": false,
+          "restore": "dotnet build",
+          "note": "Generic name. Some repos commit files under bin/ (DLL references, binaries), so guard by git tracking and prefer Debug/ and Release/ subdirs only."
+        },
+        {
+          "path": "obj",
+          "markers": [
+            "*.csproj",
+            "*.fsproj",
+            "*.vbproj"
+          ],
+          "risk": "low",
+          "default": true,
+          "restore": "dotnet restore && dotnet build",
+          "note": "Intermediate build state including project.assets.json. The project-file marker makes the generic name safe."
+        },
+        {
+          "path": "packages",
+          "markers": [
+            "*.sln",
+            "packages.config"
+          ],
+          "risk": "medium",
+          "default": false,
+          "restore": "nuget restore (or dotnet restore)",
+          "note": "Legacy packages.config NuGet dir. Restore needs network. Some repos commit it."
+        }
+      ],
+      "caches": [
+        {
+          "path": "~/.nuget/packages",
+          "safe_rm": true,
+          "risk": "low",
+          "clean": "dotnet nuget locals global-packages --clear"
+        }
+      ]
+    }
+  ]
+}
